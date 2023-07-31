@@ -2,7 +2,7 @@
 ## ✔로그인
  * 로그인 시 Ajax를 사용하여 비동기 방식으로 DB에 저장된 ID와 PW를 가져와<br>
 사용자가 입력한 값과 비교해서 값이 일치할 때 로그인 허용
- * 로그인 성공 시 Session생성 및 메인 페이지로 이동
+ * 로그인 성공 시 Session생성, MemberShipNumber생성 및 메인 페이지로 이동
  * 카카오 API를 사용한 로그인 처리
 ## 💻 code
 <details>
@@ -14,9 +14,12 @@
 @RequestMapping("/user/*")
 @RequiredArgsConstructor
 public class UserController { {
-       @GetMapping("/login")
-       public void login(){}
 
+    // 로그인 화면
+    @GetMapping("/login")
+    public void login(){}
+    
+    // 로그인 처리
     @PostMapping("/login")
     public RedirectView login(String userId, String userPassword, HttpServletRequest req){
         try {
@@ -37,5 +40,6 @@ public class UserController { {
 ````
 </div>
 </details>
+
 
 
