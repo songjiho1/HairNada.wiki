@@ -99,7 +99,7 @@ public interface UserMapper {
   <summary>UserMapper.xml</summary>
  <div markdown="">
 
-````
+````xml
 
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
@@ -111,7 +111,7 @@ public interface UserMapper {
         WHERE USER_ID = #{userId} AND USER_PASSWORD = #{userPassword}
 
 </mapper>
-```
+````
 </div>
 </details>
 
