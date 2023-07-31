@@ -6,7 +6,7 @@
  * 카카오 API를 사용한 로그인 처리
 ## 💻 code
 <details>
-  <summary>로그인 컨트롤러</summary>
+  <summary>UserController.java</summary>
  <div markdown="">
 
 ````java
@@ -37,6 +37,22 @@ public class UserController { {
 
   }
   
+````
+</div>
+</details>
+
+<details>
+  <summary>UserService.java</summary>
+ <div markdown="">
+````java
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class UserService {
+ 
+  
+
+}
 ````
 </div>
 </details>
