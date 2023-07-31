@@ -16,6 +16,22 @@
 public class UserController { {
        @GetMapping("/login")
        public void login(){}
+
+    @PostMapping("/login")
+    public RedirectView login(String userId, String userPassword, HttpServletRequest req){
+        try {
+            Long userNumber = userService.findUserNumber(userId, userPassword).getUserNumber();
+            Long membershipNumber = userService.findUserNumber(userId, userPassword).getMembershipNumber();
+            // 로그인 성공시 세션에 담기
+            req.getSession().setAttribute("userNumber" , userNumber);
+            req.getSession().setAttribute("membershipNumber", membershipNumber);
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
+            return new RedirectView("/user/login");
+        }
+        return new RedirectView("/");
+    }
+
   }
   
 ````
