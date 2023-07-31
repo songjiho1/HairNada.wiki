@@ -15,6 +15,8 @@
 @RequiredArgsConstructor
 public class UserController { {
 
+    private final UserService userService;
+
     // 로그인 화면
     @GetMapping("/login")
     public void login(){}
@@ -50,7 +52,25 @@ public class UserController { {
 @RequiredArgsConstructor
 @Transactional
 public class UserService {
- dfsdf
+ 
+   private final UserMapper userMapper;
+
+   /**
+     * 회원조회
+     * @param userId
+     * @param userPassword
+     * @return
+     * @throws IllegalArgumentException 존재하지 않는 id, pw로 조회하는 경우
+     */
+    @Transactional(readOnly = true)
+    public UserDto findUserNumber(String userId, String userPassword){
+        if(userId == null || userPassword == null){
+            throw new IllegalArgumentException("아이디 또는 패스워드 누락");
+        }
+
+        return Optional.ofNullable(userMapper.selectUserNumber(userId, userPassword))
+                .orElseThrow(() -> {throw new IllegalArgumentException("존재하지 않는 회원입니다 !!");});
+    }
   
 
 }
