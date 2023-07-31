@@ -118,11 +118,10 @@ public interface UserMapper {
 
 
 <details>
-  <summary>UserMapper.xml</summary>
+  <summary>login.js</summary>
  <div markdown="">
-````java
 
-
+````jacascript
 // 로그인 실패 alert로 했음 css실행은 왜 안될까..?
 $(document).ready(function(){
 $('.login-button').click(function (){
@@ -148,9 +147,6 @@ $('.login-button').click(function (){
   });
 });
 });
-
-
-
 
 ````
 </div>
