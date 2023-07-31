@@ -109,6 +109,7 @@ public interface UserMapper {
     <select id="selectUserNumber" resultType="UserDto">
         SELECT USER_NUMBER, MEMBERSHIP_NUMBER FROM TBL_USER
         WHERE USER_ID = #{userId} AND USER_PASSWORD = #{userPassword}
+    </select>
 
 </mapper>
 ````
