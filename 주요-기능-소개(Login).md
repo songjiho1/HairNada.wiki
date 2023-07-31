@@ -10,8 +10,12 @@
  <div markdown="">
 
 ````java
-  public class LoginOkController implements Execute {
-      // 코드 내용 생략
+@Controller
+@RequestMapping("/user/*")
+@RequiredArgsConstructor
+public class UserController { {
+       @GetMapping("/login")
+       public void login(){}
   }
   
 ````
