@@ -79,4 +79,34 @@ public class UserService {
 </details>
 
 
+<details>
+  <summary>UserMapper.java</summary>
+ <div markdown="">
+
+````java
+@Mapper
+public interface UserMapper {
+
+   //    로그인
+    public UserDto selectUserNumber(@Param("userId") String userId, @Param("userPassword") String userPassword);
+
+}
+````
+</div>
+</details>
+
+<details>
+  <summary>UserMapper.xml</summary>
+ <div markdown="">
+
+````xml
+
+<!-- 로그인용-->
+    <select id="selectUserNumber" resultType="UserDto">
+        SELECT USER_NUMBER, MEMBERSHIP_NUMBER FROM TBL_USER
+        WHERE USER_ID = #{userId} AND USER_PASSWORD = #{userPassword}
+
+```
+</div>
+</details>
 
