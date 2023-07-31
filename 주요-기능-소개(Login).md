@@ -101,13 +101,17 @@ public interface UserMapper {
 
 ````xml
 
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.hairnada.mapper.user.UserMapper">
+
 <!-- 로그인용-->
     <select id="selectUserNumber" resultType="UserDto">
         SELECT USER_NUMBER, MEMBERSHIP_NUMBER FROM TBL_USER
         WHERE USER_ID = #{userId} AND USER_PASSWORD = #{userPassword}
 
+</mapper>
 ```
-
 </div>
 </details>
 
