@@ -1050,3 +1050,150 @@ public class LevelFileController {
 
 </div>
 </details>
+
+<details>
+  <summary>myPage.js</summary>
+  <div markdown="">
+
+````javascript
+mainPage();
+
+$("#my-modify-btn").on("click", mainPage);
+
+$("#my-tier-btn").on("click", function () {
+
+    getTier();
+    tierCheck();
+});
+
+$(".main-join").on("click", ".ok-btn", function () {
+  console.log("click!!!!!!!");
+});
+
+function getTier(){
+    $.ajax({
+       url: "/levels/myTier",
+       type: "GET",
+       dataType: "json",
+       success: function (result){
+           console.log(result);
+           let myTierPage = getMainTier(result);
+
+           $(".main-join").html(myTierPage);
+       }
+    });
+}
+````
+
+````javascript
+function getMainTier(tier) {
+  return `
+ <form class="tier-form" action="/level/tier" method="post" enctype="multipart/form-data">
+ <div class="tier-input-box">
+      <div class="certificate-img-box">
+        <div class="certiflcate">자격증(면허증)</div>
+        <div class="certiflcate-img">
+        <ul class="file-wrap tier__file-wrap">
+        <!-- 썸네일 처리 해야함 -->
+        <input
+          type="file"
+          id="post-image2"
+          name="levelFile"
+          accept="image/*"
+          multiple
+        />
+        <li class="img-lists" style="background-image: url('/levelFile/display?fileName=${tier.levelFileUploadPath+'/th_'+tier.levelFileUuid + '_' + tier.levelFileName}')"></li>
+       
+      </ul>
+        </div>
+      </div>
+      <div class="now-tier-box">
+        <div class="now-tier">현재등급</div>
+        <div class="now-tier-status">${tier.membershipName}</div>
+      </div>
+      <div class="now-tier-box">
+        <div class="tier">신청등급</div>
+        <label for="normal">
+          <div class="normal-tier">일반회원</div>
+        </label>
+
+        <label for="style">
+          <div class="style-tier">스타일 전문가</div>
+        </label>
+
+        <label for="care">
+          <div class="care-tier">케어 전문가</div>
+        </label>
+
+        <input type="radio" name="membershipNumber" id="normal" value="1" />
+        <input type="radio" name="membershipNumber" id="style" value="2"/>
+        <input type="radio" name="membershipNumber" id="care" value="3"/>
+      </div>
+      <div class="explanation-box">
+        <div class="explanation">제목</div>
+        <input
+          type="text"
+          class="explanation1"
+          name="levelTitle"
+          placeholder="글 제목을 입력해주세요"
+        />
+        <textarea type="text" name="levelContent" class="explanation2"></textarea>
+      </div>
+      <div class="app-btn">
+        <button class="cancel" type="button">취소</button>
+        <button class="application" type="submit">신청하기</button>
+      </div>
+    </div>
+   </form>
+  `;
+}
+````
+
+````javascript
+// 등급 파일처리
+
+$(".main-join").on("change", "#post-image2", function (event) {
+    let $input = $("#post-image2");
+    let $imgList = $(".img-lists");
+    let file = event.target.files[0]; // 파일 객체를 얻음
+    console.log(file);
+    console.log("aaaaaaaaaaaaaaa");
+    appendImg(file);
+});
+
+function appendImg(file) {
+    let $imgList = $(".img-list");
+    let src = URL.createObjectURL(file);
+
+    $imgList
+        .css("background-image", `url(${src})`)
+        .css("background-size", "contain")
+        .data("name", `${file.name}`);
+
+    $imgList.addClass("x-box");
+}
+
+// 등급 체크박스
+function tierCheck() {
+    $(".main-join").on("click",".normal-tier", function () {
+        $(".normal-tier").css("background-color", "#e0e0e0");
+        $(".style-tier").css("background-color", "#FFF");
+        $(".care-tier").css("background-color", "#FFF");
+    });
+
+    $(".main-join").on("click", ".style-tier", function () {
+        $(".style-tier").css("background-color", "#e0e0e0");
+        $(".care-tier").css("background-color", "#FFF");
+        $(".normal-tier").css("background-color", "#FFF");
+    });
+
+    $(".main-join").on("click", ".care-tier", function () {
+        $(".care-tier").css("background-color", "#e0e0e0");
+        $(".normal-tier").css("background-color", "#FFF");
+        $(".style-tier").css("background-color", "#FFF");
+    });
+}
+````
+
+</div>
+</details>
