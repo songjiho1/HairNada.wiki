@@ -373,6 +373,8 @@ function kakaoLogout() {
 </div>
 </details>
 
+***
+
 ## ✔계정찾기
   * 회원 가입할 때 작성한 이름과 이메일을 DB에서 가져와서 사용자가 입력한 값과 비교하여 일치하면 작성한 이메일로 ID, PW가 전송된다.(SMTP Api사용)
 
