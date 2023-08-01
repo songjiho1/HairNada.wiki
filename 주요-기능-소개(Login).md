@@ -211,9 +211,9 @@ $('.login-button').click(function (){
  <div markdown="">
 
 <p align="center">
-  <img width="300" src="[이미지URL](https://github.com/songjiho1/HairNada/assets/126428486/b2014017-a0b7-41b6-b921-f982bbe1b9c4)">
+  <img width="300" src="https://github.com/songjiho1/HairNada/assets/126428486/e2622840-60b0-4cbd-8afd-b094f6f37fdb">
 </p>
-![localhost_10000_user_login](https://github.com/songjiho1/HairNada/assets/126428486/cdc1d038-cd92-4a81-a5f3-41dcbec6bb72)
+
 
 
 </div>
