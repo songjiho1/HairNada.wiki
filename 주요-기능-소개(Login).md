@@ -540,3 +540,16 @@ $('.find-btn').click(function(){
 
 </div>
 </details>
+
+## 📷 View
+<details>
+  <summary>imge</summary>
+  <div markdwon="">
+
+<p>
+<img width="350" src="https://github.com/songjiho1/HairNada/assets/126428486/71efe436-7dcf-435a-bdf7-421ed5f86be5">
+
+</p>
+
+</div>
+</details>
