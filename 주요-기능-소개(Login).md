@@ -218,7 +218,7 @@ $('.login-button').click(function (){
 </details>
 
 ## ✔계정찾기
-  * 회원 가입할 때 작성한 이름과 이메일을 DB에서 가져와서 사용자가 입력한 값과 비교하여 일치하면 작성한 이메일로 ID, PW가 전송된다.
+  * 회원 가입할 때 작성한 이름과 이메일을 DB에서 가져와서 사용자가 입력한 값과 비교하여 일치하면 작성한 이메일로 ID, PW가 전송된다.(SMTP Api사용)
 
 ## 💻 code
 <details>
@@ -339,5 +339,26 @@ public interface UserMapper {
     public UserDto findUserIdPassword(UserDto userDto);
 }
 ````
+</div>
+</details>
+
+<details>
+  <summary>UserMapper.xml</summary>
+ <div markdown="">
+
+````xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.hairnada.mapper.user.UserMapper">
+<!--계정찾기 -->
+    <select id="findUserIdPassword" resultType="UserDto">
+        SELECT USER_NUMBER, USER_ID, USER_PASSWORD, USER_NAME, USER_EMAIL
+        FROM TBL_USER
+        WHERE USER_NAME = #{userName} AND USER_EMAIL = #{userEmail}
+    </select>
+
+</mapper>
+````
+
 </div>
 </details>
