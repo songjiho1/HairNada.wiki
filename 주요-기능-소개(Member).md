@@ -59,3 +59,102 @@ public class UserRestController {
 
 </div>
 </details>
+
+<details>
+  <summary>UserService.java<summary>
+  <div markdown="">
+
+````java
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class UserService {
+
+    private final UserMapper userMapper;
+
+    //    회원등록
+    public void register(UserDto userDto){
+        if(userDto == null){
+            throw new IllegalArgumentException("회원정보 누락!!!");
+        }
+
+        userMapper.join(userDto);
+    }
+
+    @Transactional(readOnly = true)
+    public int checkUserId(String userId){
+        if(userId == null){
+            throw new IllegalArgumentException("아이디 누락");
+        }
+        return userMapper.checkId(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public int checkUserNickname(String userNickname){
+        if(userNickname == null){
+            throw new IllegalArgumentException("닉네임 누락");
+        }
+        return userMapper.checkNickname(userNickname);
+    }
+}
+````
+
+</div>
+</details>
+
+<details>
+  <summary>UserMapper.java</summary>
+  <div markdown="">
+  
+````java
+@Mapper
+public interface UserMapper {
+
+//    회원가입
+    public void join(UserDto userDto);
+
+//    아이디 중복확인
+    public int checkId(String userId);
+
+//    닉네임 중복확인
+    public int checkNickname(String userNickname);
+````
+
+</div>
+</details>
+
+<details>
+  <summary>UserMapper.xml</summary>
+  <div markdown="">
+
+````java
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.hairnada.mapper.user.UserMapper">
+<!--    회원가입-->
+    <insert id="join">
+        <selectKey keyProperty="userNumber" order="BEFORE" resultType="long">
+            SELECT SEQ_USER.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO TBL_USER (USER_NUMBER, USER_ID, USER_PASSWORD, USER_PHONE_NUMBER, USER_ADDRESS, USER_ADDRESS_DETAIL,
+                               USER_NICKNAME, USER_GENDER, USER_NAME, USER_EMAIL, USER_REFERENCE, USER_POST_CODE)
+        VALUES (#{userNumber}, #{userId}, #{userPassword}, #{userPhoneNumber}, #{userAddress}, #{userAddressDetail},
+                 #{userNickname}, #{userGender}, #{userName}, #{userEmail}, #{userReference}, #{userPostCode})
+    </insert>
+
+<!--아이디 중복검사 -->
+    <select id="checkId" resultType="int">
+        SELECT COUNT(*) FROM TBL_USER
+        WHERE USER_ID = #{userID}
+    </select>
+<!--닉네임 중복검사-->
+    <select id="checkNickname" resultType="int">
+        SELECT COUNT(*) FROM TBL_USER
+        WHERE USER_NICKNAME = #{userNickname}
+    </select>
+
+</mapper>
+````
+
+</div>
+</details>
