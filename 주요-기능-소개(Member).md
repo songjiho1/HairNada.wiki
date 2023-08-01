@@ -395,6 +395,7 @@ $('.dropdown-menu li').on('click', function () {
 * 로그인을 했을 때 수정이 가능하고, 로그인시 생성되는 Session정보를 토대로 회원 정보를 가져옴
 * ID는 수정을 못하고 나머지 정보는 수정 가능 
 * 주소 API 연동(회원 가입과 동일)
+* 닉네임 중복검사(회원 가입과 동일)
 * 비밀번호 유효성 검사(회원 가입과 동일)
 * 비동기 처리 이벤트 위임 처리 
 * 프로필 사진 파일 처리
@@ -838,6 +839,18 @@ function checkNickname() {
     });
 }
 ````
+
+</div>
+</details>
+
+## 📷 View
+<details>
+  <summary>imge</summary>
+  <div markdown="">
+
+<p align="center">
+<img width="350" src="https://github.com/songjiho1/HairNada/assets/126428486/4409b8c1-0d11-461a-823a-46780179a43d">
+</p>
 
 </div>
 </details>
