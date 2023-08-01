@@ -502,7 +502,7 @@ public interface UserMapper {
 ````
 
 </div>
-<details>
+</details>
 
 <details>
   <summary>UserMapper.xml</summary>
