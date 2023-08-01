@@ -225,6 +225,12 @@ $('.login-button').click(function (){
   <summary>UserController.java</summary>
  <div markdown="">
 ````java
+
+@Controller
+@RequestMapping("/user/*")
+@RequiredArgsConstructor
+public class UserController {
+
 //  계정찾기
     @GetMapping("/find-id")
     public void find(){}
@@ -236,6 +242,7 @@ $('.login-button').click(function (){
        return new RedirectView("/user/login");
    }
 
+}
 ````
 </div>
 </details>
