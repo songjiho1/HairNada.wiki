@@ -936,6 +936,7 @@ function checkNickname() {
 * 로그인을 했을 때 신청이 가능하고, 로그인 시 생성되는 membershipNumber토대로 정보를 가져옴
 * 자격증 등록 파일처리
 * 신청하기 버튼 클릭시 DB에 저장되어 관리자 페이지에서 확인 후 보류 또는 등급 업데이트 가능
+* 비동기 처리 이벤트 위임 처리
 
 ## 💻 code
 <details>
@@ -1194,6 +1195,18 @@ function tierCheck() {
     });
 }
 ````
+
+</div>
+</details>
+
+## 📷 View
+<details>
+  <summary>imge</summary>
+  <div markdown="">
+
+<p align="center">
+<img width="350" src="https://github.com/songjiho1/HairNada/assets/126428486/988415d9-df19-42e0-91a0-12e1efc7c281">
+</p>
 
 </div>
 </details>
