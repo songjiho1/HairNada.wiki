@@ -224,8 +224,8 @@ $('.login-button').click(function (){
 <details>
   <summary>UserController.java</summary>
  <div markdown="">
-````java
 
+````java
 @Controller
 @RequestMapping("/user/*")
 @RequiredArgsConstructor
