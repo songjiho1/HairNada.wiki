@@ -44,7 +44,7 @@ public class UserController { {
 </details>
 
 <details>
-  <summart>UserRestController.java</summary>
+  <summary>UserRestController.java</summary>
   <div markdwon="">
 
 ````java
