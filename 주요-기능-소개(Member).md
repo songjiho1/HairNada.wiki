@@ -28,8 +28,34 @@ public class UserController {
       System.out.println(userDto);
       return new RedirectView("/user/login");
   }
+}
 ````
 
 </div>
 </details>
 
+<details>
+  <summary>UserRestController.java</summary>
+  <div markdown="">
+
+````java
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/users/*")
+@Slf4j
+public class UserRestController {
+   private final UserService userService;
+   @GetMapping("/checkId")
+   public int checkUserId(String userId){
+      return userService.checkUserId(userId);
+   }
+
+   @GetMapping("/checkNickname")
+   public int checkUserNickname(String userNickname){
+      return userService.checkUserNickname(userNickname);
+   }
+}
+````
+
+</div>
+</details>
