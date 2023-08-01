@@ -148,6 +148,22 @@ public interface UserMapper {
         WHERE USER_ID = #{userId} AND USER_PASSWORD = #{userPassword}
     </select>
 
+<!--api 로그인-->
+    <select id="apiUserLogin" resultType="long">
+        SELECT USER_NUMBER FROM TBL_USER
+        WHERE USER_ID = #{userId}
+    </select>
+
+
+    <!--카카오 회원 등록-->
+    <insert id="insertKakao">
+        <selectKey keyProperty="userNumber" order="BEFORE" resultType="long">
+            SELECT SEQ_USER.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO TBL_USER (USER_NUMBER, USER_ID, USER_NAME, USER_EMAIL, USER_GENDER)
+        VALUES (#{userNumber}, #{userId}, #{userName}, #{userEmail}, #{userGender})
+    </insert>
+
 </mapper>
 ````
 </div>
@@ -186,5 +202,15 @@ $('.login-button').click(function (){
 });
 
 ````
+</div>
+</details>
+
+## 📷 View
+<details>
+  <summary>imge</summary>
+ <div markdown="">
+
+
+
 </div>
 </details>
