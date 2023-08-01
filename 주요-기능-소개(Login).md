@@ -211,10 +211,31 @@ $('.login-button').click(function (){
  <div markdown="">
 
 <p align="center">
-  <img width="300" src="https://github.com/songjiho1/HairNada/assets/126428486/e2622840-60b0-4cbd-8afd-b094f6f37fdb">
+  <img width="350" src="https://github.com/songjiho1/HairNada/assets/126428486/e2622840-60b0-4cbd-8afd-b094f6f37fdb">
 </p>
 
+</div>
+</details>
 
+## ✔계정찾기
+  * 회원 가입할 때 작성한 이름과 이메일을 DB에서 가져와서 사용자가 입력한 값과 비교하여 일치하면 작성한 이메일로 ID, PW가 전송된다.
 
+## 💻 code
+<details>
+  <summary>UserController.java</summary>
+ <div markdown="">
+````java
+//  계정찾기
+    @GetMapping("/find-id")
+    public void find(){}
+
+   @PostMapping("/find-id")
+   public RedirectView sendMail(UserDto userDto){
+       emailService.sendIdPasswordEmail(userDto);
+       System.out.println("메일 전송 완료");
+       return new RedirectView("/user/login");
+   }
+
+````
 </div>
 </details>
