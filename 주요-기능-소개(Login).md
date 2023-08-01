@@ -210,7 +210,8 @@ $('.login-button').click(function (){
   <summary>imge</summary>
  <div markdown="">
 
-
-
+<p align="center">
+  <img src="[이미지URL](https://github.com/songjiho1/HairNada/assets/126428486/b2014017-a0b7-41b6-b921-f982bbe1b9c4)">
+</p>
 </div>
 </details>
