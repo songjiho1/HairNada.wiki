@@ -5,6 +5,7 @@
 * 주소 API를 연동하여 사용자의 주소를 입력할 수 있게 해줌
 * 닉네임이 중복되는 것을 막기위해 닉네임을 입력후 박스에서 벗어났을 때 중복된 닉네임인지 아닌지 Text를 뿌려줌 
 * 이메일을 입력할 때 직접 입력과 드롭다운에 등록되어 있는 이메일 주소들을 선택하여 작성하게 함
+* 비밀번호 유효성 검사
 
 ## 💻 code
 <details>
@@ -390,3 +391,51 @@ $('.dropdown-menu li').on('click', function () {
 </details>
 
 ***
+## ✔️ MyPage(회원정보 수정)
+* 로그인을 했을 때 수정이 가능하고, 로그인시 생성되는 Session정보를 토대로 회원 정보를 가져옴
+* ID는 수정을 못하고 나머지 정보는 수정 가능 
+* 주소 API 연동(회원 가입과 동일)
+* 비밀번호 유효성 검사(회원 가입과 동일)
+* 비동기 처리 이벤트 위임 처리 
+* 프로필 사진 파일 처리
+
+## 💻 code
+<details>
+  <summary>MyPageController.java</summary>
+  <div markdown="">
+
+````java
+@Controller
+@RequestMapping("/user/*")
+@RequiredArgsConstructor
+public class MyPageController {
+
+    private final UserService userService;
+
+    @GetMapping("/myPageMain")
+    public void myPageMain(){
+
+    }
+
+ @GetMapping("/myPage")
+    public void myPage() {
+    }
+
+
+    @PostMapping("/myPage")
+    public RedirectView userUpdate(HttpServletRequest req, UserDto userDto, @RequestParam("userFile") MultipartFile multipartFile) {
+        HttpSession session = req.getSession();
+        Long userNumber = (Long)session.getAttribute("userNumber");
+        System.out.println(multipartFile.getOriginalFilename());
+
+        userDto.setUserNumber(userNumber);
+
+        userService.userUpdate(userDto, multipartFile);
+
+        return new RedirectView("/user/myPage");
+    }
+}
+````
+
+</div>
+</details>
