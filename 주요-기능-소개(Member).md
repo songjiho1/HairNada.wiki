@@ -854,3 +854,50 @@ function checkNickname() {
 
 </div>
 </details>
+
+***
+## ✔️ MyPage(등급신청)
+* 로그인을 했을 때 신청이 가능하고, 로그인 시 생성되는 membershipNumber토대로 정보를 가져옴
+* 자격증 등록 파일처리
+* 신청하기 버튼 클릭시 DB에 저장되어 관리자 페이지에서 확인 후 보류 또는 등급 업데이트 가능
+
+## 💻 code
+<details>
+  <summary>MypageController.java</summary>
+  <div markdown="">
+
+````java
+@Controller
+@RequestMapping("/user/*")
+@RequiredArgsConstructor
+public class MyPageController {
+
+    private final UserService userService;
+    private final MyPageService myPageService;
+    private final UserFileService userFileService;
+    private final BoardReplyService boardReplyService;
+
+
+    @GetMapping("/myPageMain")
+    public void myPageMain(){
+
+    }
+
+    @GetMapping("/myboard")
+    public String myboard(HttpServletRequest req, Model model, Criteria03 criteria03){
+        Long userNum = (Long)req.getSession().getAttribute("userNumber");
+        List<BoardVo> boardList = myPageService.myBoard(userNum != null ? userNum : 0, criteria03);
+
+        model.addAttribute("myList", myPageService.myBoard(userNum, criteria03));
+        model.addAttribute("boardList",boardList);
+        model.addAttribute("pageInfo",new Page03Vo(criteria03, myPageService.getTotal(userNum)));
+
+
+        return "user/myboard";
+    }
+
+}
+````
+
+</div>
+</details>
