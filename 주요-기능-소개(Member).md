@@ -442,6 +442,82 @@ public class MyPageController {
 </details>
 
 <details>
+  <summary>MypageRestController.java</summary>
+  <div markdown="">
+
+````java
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/myPages/*")
+public class MyPageRestController {
+    private final UserService userService;
+
+    @GetMapping("/userInfo")
+    public UserVo getUserInfo(HttpServletRequest req){
+        Long userNumber = (Long)req.getSession().getAttribute("userNumber");
+
+        return userService.updateSelect(userNumber);
+    }
+
+}
+````
+
+</div>
+</details>
+
+<details>
+  <summary>UserFileController.java</summary>
+  <div markdown="">
+
+````java
+@RestController
+@RequestMapping("/userFile/*")
+@RequiredArgsConstructor
+public class UserFileController {
+    private final UserFileService userFileService;
+    @Value("${file.dir}")
+    private String fileDir;
+
+    @GetMapping("/profileImg")
+    public UserFileDto imgList(Long userNUmber){return userFileService.findList(userNUmber);}
+
+    @GetMapping("/display")
+    public byte[] display(String fileName) throws IOException {
+        System.out.println(fileName);
+        return FileCopyUtils.copyToByteArray(new File(fileDir, fileName));
+    }
+
+    @GetMapping("/download")
+    // HttpServletResponse 와 동일하게 ResponseEntity 객체는 응답을 나타내는 객체이다.
+    // 스프링에서 지원하는 응답 객체이며 기존의 응답 객체보다 간편하게 설정할 수 있다는 장점이 있다.
+    public ResponseEntity<Resource> download(String fileName) throws UnsupportedEncodingException {
+        // Resource 객체는 자원을 나타내는 객체이다. -> 스프링에서 지원하는 타입
+        // 우리는 파일이라는 리소스를 다운로드 처리하기 위해 사용하고 있으며,
+        // File 객체 보다 많은 종류의 리소스를 다룰 수 있고 스프링과 호환성이 좋다.
+        // Resource는 인터페이스 이므로 객체를 만들 때는 자식 클래스를 사용한다.
+
+        // JSP에서 File 객체를 사용하여 다운로드를 구현 했던 것을 스프링에서 지원하는 Resource 객체로 구분한다.
+        Resource resource = new FileSystemResource(fileDir + fileName);
+        HttpHeaders headers = new HttpHeaders();
+        String name = resource.getFilename();
+
+        // uuid를 제거하고 다운 받도록 한다.
+        // indexOf("타겟"): 타겟이 몇 번째 인덱스인지 반환해준다.
+        // aaa_bbb : 3
+        // subString(index) : 문자열에서 해당 인덱스 번호 까지만 잘라준다.
+        name = name.substring(name.indexOf("_") + 1);
+        headers.add("Content-Disposition", "attachment; fileName=" + URLEncoder.encode(name, "UTF-8"));
+
+        return new ResponseEntity<>(resource, headers, HttpStatus.OK);
+    }
+
+}
+````
+
+</div>
+</details>
+
+<details>
   <summary>UserService.java</summary>
   <div markdown="">
 
@@ -863,39 +939,112 @@ function checkNickname() {
 
 ## 💻 code
 <details>
-  <summary>MypageController.java</summary>
+  <summary>LevelController.java</summary>
   <div markdown="">
 
 ````java
 @Controller
-@RequestMapping("/user/*")
+@RequestMapping("/level/*")
 @RequiredArgsConstructor
-public class MyPageController {
+public class LevelController {
 
-    private final UserService userService;
-    private final MyPageService myPageService;
-    private final UserFileService userFileService;
-    private final BoardReplyService boardReplyService;
+    private final LevelService levelService;
+
+//    등급 신청
+    @GetMapping("tier")
+    public void insertTier(){}
+
+    @PostMapping("tier")
+    public RedirectView insertTier(LevelDto levelDto, HttpServletRequest req, @RequestParam("levelFile")MultipartFile file) {
+        HttpSession session = req.getSession();
+        Long userNumber = (Long) session.getAttribute("userNumber");
+
+        levelDto.setUserNumber(userNumber);
 
 
-    @GetMapping("/myPageMain")
-    public void myPageMain(){
-
+        levelService.insertTier(file, levelDto);
+        System.out.println(levelDto);
+        return new RedirectView("/user/myPage");
     }
 
-    @GetMapping("/myboard")
-    public String myboard(HttpServletRequest req, Model model, Criteria03 criteria03){
-        Long userNum = (Long)req.getSession().getAttribute("userNumber");
-        List<BoardVo> boardList = myPageService.myBoard(userNum != null ? userNum : 0, criteria03);
-
-        model.addAttribute("myList", myPageService.myBoard(userNum, criteria03));
-        model.addAttribute("boardList",boardList);
-        model.addAttribute("pageInfo",new Page03Vo(criteria03, myPageService.getTotal(userNum)));
 
 
-        return "user/myboard";
+}
+````
+
+</div>
+</details>
+
+<details>
+  <summary>LevelRestController.java</summary>
+  <div markdown="">
+
+````java
+@RestController
+@RequestMapping("/levels/*")
+@RequiredArgsConstructor
+public class LevelRestController {
+
+    private final LevelService levelService;
+
+    @GetMapping("myTier")
+    public LevelVo selectTier(HttpServletRequest req){
+        Long userNumber = (Long)req.getSession().getAttribute("userNumber");
+
+        return levelService.selectTier(userNumber);
     }
 
+}
+````
+
+</div>
+</details>
+
+<details>
+  <summary>LevelFileController.java</summary>
+  <div markdown="">
+
+````java
+@RestController
+@RequestMapping("/levelFile/*")
+@RequiredArgsConstructor
+public class LevelFileController {
+    private final LevelFileService levelFileService;
+    @Value("${file.dir}")
+    private String fileDir;
+
+    @GetMapping("/tierImg")
+    public LevelFileDto imgList(Long levelNumber){return levelFileService.findList(levelNumber);}
+
+    @GetMapping("/display")
+    public byte[] display(String fileName) throws IOException {
+        System.out.println(fileName);
+        return FileCopyUtils.copyToByteArray(new File(fileDir, fileName));
+    }
+
+    @GetMapping("/download")
+    // HttpServletResponse 와 동일하게 ResponseEntity 객체는 응답을 나타내는 객체이다.
+    // 스프링에서 지원하는 응답 객체이며 기존의 응답 객체보다 간편하게 설정할 수 있다는 장점이 있다.
+    public ResponseEntity<Resource> download(String fileName) throws UnsupportedEncodingException {
+        // Resource 객체는 자원을 나타내는 객체이다. -> 스프링에서 지원하는 타입
+        // 우리는 파일이라는 리소스를 다운로드 처리하기 위해 사용하고 있으며,
+        // File 객체 보다 많은 종류의 리소스를 다룰 수 있고 스프링과 호환성이 좋다.
+        // Resource는 인터페이스 이므로 객체를 만들 때는 자식 클래스를 사용한다.
+
+        // JSP에서 File 객체를 사용하여 다운로드를 구현 했던 것을 스프링에서 지원하는 Resource 객체로 구분한다.
+        Resource resource = new FileSystemResource(fileDir + fileName);
+        HttpHeaders headers = new HttpHeaders();
+        String name = resource.getFilename();
+
+        // uuid를 제거하고 다운 받도록 한다.
+        // indexOf("타겟"): 타겟이 몇 번째 인덱스인지 반환해준다.
+        // aaa_bbb : 3
+        // subString(index) : 문자열에서 해당 인덱스 번호 까지만 잘라준다.
+        name = name.substring(name.indexOf("_") + 1);
+        headers.add("Content-Disposition", "attachment; fileName=" + URLEncoder.encode(name, "UTF-8"));
+
+        return new ResponseEntity<>(resource, headers, HttpStatus.OK);
+    }
 }
 ````
 
