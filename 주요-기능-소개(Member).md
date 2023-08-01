@@ -385,3 +385,6 @@ $('.dropdown-menu li').on('click', function () {
 <p align="center">
 <img width="350" src="https://github.com/songjiho1/HairNada/assets/126428486/58b7b19d-5e79-4da6-9f77-ce61c2e4a548">
 </p>
+
+</div>
+</details>
