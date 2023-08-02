@@ -150,3 +150,248 @@ public interface MyPageMapper {
 
 </div>
 </details>
+
+<details>
+  <summary>MyBoardLikeRestController.java</summary>
+  <div markdown="">
+
+````java
+@RestController
+@RequestMapping("/likes/*")
+@RequiredArgsConstructor
+public class MyBoardLikeRestController {
+
+    private final MyBoardLikeService myBoardLikeService;
+
+    // 좋아요 확인
+    @GetMapping("/check")
+    public List<Long> checkLike(HttpServletRequest req){
+        Long userNumber = (Long)req.getSession().getAttribute("userNumber");
+        List<Long> likeList = myBoardLikeService.checkLike(userNumber);
+        return likeList;
+    }
+
+    @PostMapping("/add")
+    public void addLike(@RequestBody BoardLikeDto boardLikeDto, HttpServletRequest req){
+        Long userNumber = (Long)req.getSession().getAttribute("userNumber");
+        boardLikeDto.setUserNumber(userNumber);
+        System.out.println(userNumber+"회원 번호다~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        System.out.println(boardLikeDto+"디티오다~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        myBoardLikeService.addLike(boardLikeDto);
+    }
+
+    @DeleteMapping("/delete")
+    public void deleteLike(@RequestBody BoardLikeDto boardLikeDto, HttpServletRequest req){
+        Long userNumber = (Long)req.getSession().getAttribute("userNumber");
+
+        boardLikeDto.setUserNumber(userNumber);
+        myBoardLikeService.deleteLike(boardLikeDto);
+
+    }
+
+}
+````
+
+</div>
+</details>
+
+<detials>
+  <summary>myboard.js</summary>
+  <div markdown="">
+
+````javascript
+
+
+$(document).ready(function () {
+  $(".button").click(function () {
+    $(".button").removeClass("active");
+    $(this).addClass("active");
+  });
+});
+
+
+
+$(document).ready(function () {
+
+  $.ajax({
+    url: "/likes/check",
+    type: "GET",
+    contentType: "application/json",
+    success: function (likeList) {
+      console.log(likeList);
+
+      // 좋아요 버튼들에 대한 처리
+      $(".like").each(function () {
+        var buttonImg = $(this);
+        var boardNumber = buttonImg.val();
+
+        if (likeList.includes(Number(boardNumber))) {
+          buttonImg.addClass("active");
+          buttonImg.css("background-image", "url('/img/heart2.png')");
+        } else {
+          buttonImg.removeClass("active");
+          buttonImg.css("background-image", "url('/img/heart1.png')");
+        }
+      });
+    }
+  });
+
+
+
+  $(".like").on('click', function () {
+    console.log("like 버튼 클릭 !!!!");
+    var buttonImg = $(this);
+    var boardNumber = $(this).val();
+    console.log(buttonImg);
+    console.log(boardNumber);
+
+    if (buttonImg.hasClass("active")) {
+      $.ajax({
+        url: "/likes/delete",
+        type: "DELETE",
+        contentType: "application/json",
+        data: JSON.stringify({ boardNumber: boardNumber }),
+        success: function(){
+          console.log("빼기 성공");
+        }
+      });
+
+      buttonImg.removeClass("active");
+      buttonImg.css("background-image", "url('/img/heart1.png')");
+    } else {
+      $.ajax({
+        url: "/likes/add",
+        type: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({ boardNumber: boardNumber }),
+        success: function(){
+          console.log("더하기 성공");
+        }
+      });
+
+      buttonImg.addClass("active");
+      buttonImg.css("background-image", "url('/img/heart2.png')");
+    }
+  });
+});
+
+
+$('.my-post').css("color", "#FFFFFF");
+$('.my-post').css("background-color", "#222");
+````
+
+</div>
+</details>
+
+<details>
+  <summary>myboard.html</summary>
+  <div markdown="">
+
+````html
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HairNada</title>
+  <link rel="stylesheet" th:href="@{/css/user/myboard.css}" />
+  <link rel="stylesheet" th:href="@{/css/reset.css}" />
+  <link rel="stylesheet" th:href="@{/css/user/myPage.css}" />
+  <link rel="stylesheet" th:href="@{/css/index/header.css}">
+  <link rel="stylesheet" th:href="@{/css/index/footer.css}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+<header class="header" th:replace="fragment/header :: header"></header>
+<header th:replace="/user/myPageMain :: myPageHeader"></header>
+<div class="main-box">
+  <div class="my-board-text">작성글</div>
+
+  <!-- 리스트 -->
+  <article class="holder">
+    <div class="communityList cL" id="boardList">
+      <th:block th:each="board : ${boardList}">
+      <h1 th:if="${boardList == 0}" class="no-board-msg"> 아직 작성한 게시글이 없습니다 ! </h1>
+      </th:block>
+      <ul class="ListUl">
+        <!-- 첫번째 -->
+        <li class="ListLi" th:each="board : ${myList}">
+          <div class="profile">
+            <a href="#">
+              <div class="profiles profile-img">
+                <img class="profile-img-img" th:if="${board.userFileName == null}" src="https://www.studiopeople.kr/common/img/default_profile.png">
+                <img class="profile-img-img" th:unless="${board.userFileName == null}" th:src="@{'/upload/' + ${board.userFileUploadPath} + '/th_' + ${board.userFileUuid} + '_' + ${board.userFileName}}">
+              </div>
+              <p class="profiles profile-nick" th:text="${board.UserNickName}"></p>
+            </a>
+            <div class="buttons">
+              <!-- <button id="basketButton" type="button" class="basket">구매</button> -->
+              <button type="button" class="like" th:value="${board.boardNumber}"
+                      th:classappend="${board.likeCnt == 1 ? 'active' : ''}"
+                      th:style="${board.likeCnt == 1 ? 'background-image:url(/img/heart2.png)' : ''}">하트</button>
+            </div>
+          </div>
+          <a class="like-board-number" th:href="@{/board/communityRead(boardNumber=${board.boardNumber})}">
+            <div class="img-list">
+              <div  class="main-img">
+                <img class="main-img-img" th:if="${board.boardFileName == null}" src="/img/no-image-box.png">
+                <img class="main-img-img" th:unless="${board.boardFileName == null}" th:src="@{'/upload/' + ${board.boardFileUploadPath} + '/th_' + ${board.boardFileUuid} + '_' + ${board.boardFileName}}">
+              </div>
+<!--th:if="${board.boardFileName == null}"
+<div th:if="${board.boardFileName == null}" class="main-img">-->
+<!--                <img th:src="@{'/upload/' + ${board.boardFileUploadPath} + '/th_' + ${board.boardFileUuid} + '_' + ${board.boardFileName}}" alt="썸네일">-->
+<!--              </div>-->
+
+            </div>
+          </a>
+          <div class="titleAndCnt">
+            <p class="community-title" th:text="${board.boardTitle}"></p>
+            <div class="count">
+                  <span class="reply">댓글
+                    <span class="replyCnt" th:text="${board.replyCnt}"></span>
+                  </span>
+                  <span class="view">조회수
+                <span class="viewCnt" th:text="${board.boardViewCnt}"></span>
+                  </span>
+            </div>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+
+    <!-- 페이징 처리 -->
+    <div class="pagination">
+      <ul>
+        <a th:href="@{/user/myboard(page=${pageInfo.startPage - 1})}" class="prev" th:if="${pageInfo.prev}">
+          <li>&laquo;</li>
+        </a>
+
+        <th:block th:each="i : ${#numbers.sequence(pageInfo.startPage, pageInfo.endPage)}">
+          <a th:href="@{/user/myboard(page=${i})}" >
+            <li class="active" th:text="${i}" th:if="${i == pageInfo.criteria.page}"></li>
+            <li th:text="${i}" th:unless="${i == pageInfo.criteria.page}"></li>
+          </a>
+        </th:block>
+
+        <a th:href="@{/user/myboard(page=${pageInfo.endPage + 1})}" class="next" th:if="${pageInfo.next}">
+          <li>&raquo;</li>
+        </a>
+      </ul>
+    </div>
+
+  </article>
+</div>
+<footer class="footer" th:replace="fragment/footer :: footer"></footer>
+<script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+<script th:src="@{/js/user/myboard.js}"></script>
+<script th:src="@{/js/index/header.js}"></script>
+</body>
+</html>
+
+````
+
+</div>
+</details>
