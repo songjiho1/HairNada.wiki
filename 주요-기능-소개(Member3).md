@@ -89,7 +89,7 @@ public class BasketRestController {
 </details>
 
 <details>
-  <summary>BasketService</summary>
+  <summary>BasketService.java</summary>
   <div markdown="">
 
 ````java
@@ -152,6 +152,148 @@ public class BasketService {
     }
 
 }
+````
+
+</div>
+</details>
+
+<details>
+  <summary>BasketMapper.java</summary>
+  <div markdown="">
+
+````java
+@Mapper
+public interface BasketMapper {
+    // 장바구니에서 상품 조회
+    public List<BasketVo> selectAll(Long userNumber);
+
+    // 장바구니에 상품 추가
+    public void insert(BasketDto basketDto);
+
+    // 장바구니 상품 개수 변경
+    public void update(Long storeNumber, Long userNumber);
+
+    // 장바구니에서 상품 삭제
+    public void delete(Long basketNumber);
+
+    // 30일 지나면 자동 삭제
+    public void deleteAfter30();
+
+    // 장바구니에 담긴 상품 개수
+    public int count(Long userNumber);
+
+    // 결제 직전 상품 개수 업데이트하기
+    public void updateCount(BasketDto basketDto);
+}
+````
+
+</div>
+</details>
+
+<details>
+  <summary>BasketMapper.xml</summary>
+  <div markdown="">
+
+````xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.hairnada.mapper.user.BasketMapper">
+
+    <!-- 장바구니에 담은 상품 조회하기 -->
+    <select id="selectAll" resultType="BasketVo">
+        SELECT BASKET_NUMBER, BASKET_CNT, B.STORE_NUMBER, U.USER_NUMBER,
+               STORE_TITLE, STORE_PRICE,
+               STORE_FILE_NUMBER, STORE_FILE_UPLOAD_PATH, STORE_FILE_UUID, STORE_FILE_NAME
+        FROM TBL_USER U
+                 JOIN TBL_BASKET B ON U.USER_NUMBER = B.USER_NUMBER
+                 LEFT JOIN (
+            SELECT STORE_TITLE, STORE_PRICE, STORE_FILE_NUMBER, S.STORE_NUMBER,
+                   STORE_FILE_UPLOAD_PATH, STORE_FILE_UUID, STORE_FILE_NAME
+            FROM TBL_STORE S
+                     LEFT JOIN (
+                SELECT STORE_FILE_NUMBER, STORE_FILE_UPLOAD_PATH,
+                       STORE_FILE_UUID, STORE_FILE_NAME, STORE_NUMBER,
+                       RANK() OVER (PARTITION BY STORE_NUMBER ORDER BY STORE_FILE_NUMBER) AS RK
+                FROM TBL_STORE_FILE
+            ) F ON S.STORE_NUMBER = F.STORE_NUMBER AND F.RK = 1
+        ) J ON B.STORE_NUMBER = J.STORE_NUMBER
+        WHERE U.USER_NUMBER = #{userNumber}
+        ORDER BY BASKET_NUMBER DESC
+    </select>
+
+    <!-- 장바구니에 상품 추가하기 -->
+    <insert id="insert">
+        <selectKey keyProperty="basketNumber" order="BEFORE" resultType="long">
+            SELECT SEQ_BASKET.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO TBL_BASKET(BASKET_NUMBER, BASKET_CNT, STORE_NUMBER, USER_NUMBER)
+        VALUES(#{basketNumber}, #{basketCnt}, #{storeNumber}, #{userNumber})
+    </insert>
+
+    <!-- 장바구니에 담긴 상품 개수 변경하기 -->
+    <update id="update">
+        UPDATE TBL_BASKET
+        SET BASKET_CNT = #{basketCnt}
+        WHERE STORE_NUMBER = #{storeNumber} AND USER_NUMBER = #{userNumber}
+    </update>
+
+    <!-- 장바구니에 담은 상품 삭제하기 -->
+    <delete id="delete">
+        DELETE FROM TBL_BASKET
+        WHERE BASKET_NUMBER = #{basketNumber}
+    </delete>
+
+    <!-- 30일이 지나면 장바구니에 담긴 상품 자동으로 삭제하기 -->
+    <delete id="deleteAfter30">
+        DELETE FROM TBL_BASKET
+        <![CDATA[WHERE BASKET_ADD_DATE < (SYSDATE - 30)]]>
+    </delete>
+
+    <!-- 장바구니에 담긴 상품 개수 -->
+    <select id="count" resultType="_int">
+        SELECT COUNT(BASKET_NUMBER)
+        FROM TBL_BASKET
+        WHERE USER_NUMBER = #{userNumber}
+    </select>
+
+    <!-- 결제하기 직전 제품 개수 업데이트하기 -->
+    <update id="updateCount">
+        UPDATE TBL_BASKET
+        SET BASKET_CNT = #{basketCnt}
+        WHERE BASKET_NUMBER = #{basketNumber}
+    </update>
+
+    <!-- 회원 정보 가져오기 -->
+    <select id="selectUser" resultType="UserDto">
+        SELECT USER_NAME, USER_PHONE_NUMBER, USER_POST_CODE, USER_ADDRESS,
+               USER_ADDRESS_DETAIL, USER_REFERENCE
+        FROM TBL_USER
+        WHERE USER_NUMBER = #{userNumber}
+    </select>
+
+    <!-- 장바구니에서 구매할 상품 조회하기 -->
+    <select id="selectBuy" resultType="BasketVo">
+        SELECT BASKET_NUMBER, BASKET_CNT, B.STORE_NUMBER, U.USER_NUMBER,
+               STORE_TITLE, STORE_PRICE,
+               STORE_FILE_NUMBER, STORE_FILE_UPLOAD_PATH, STORE_FILE_UUID, STORE_FILE_NAME
+        FROM TBL_USER U
+                 JOIN TBL_BASKET B ON U.USER_NUMBER = B.USER_NUMBER
+                 LEFT JOIN (
+            SELECT STORE_TITLE, STORE_PRICE, STORE_FILE_NUMBER, S.STORE_NUMBER,
+                   STORE_FILE_UPLOAD_PATH, STORE_FILE_UUID, STORE_FILE_NAME
+            FROM TBL_STORE S
+                     LEFT JOIN (
+                SELECT STORE_FILE_NUMBER, STORE_FILE_UPLOAD_PATH,
+                       STORE_FILE_UUID, STORE_FILE_NAME, STORE_NUMBER,
+                       RANK() OVER (PARTITION BY STORE_NUMBER ORDER BY STORE_FILE_NUMBER) AS RK
+                FROM TBL_STORE_FILE
+            ) F ON S.STORE_NUMBER = F.STORE_NUMBER AND F.RK = 1
+        ) J ON B.STORE_NUMBER = J.STORE_NUMBER
+        WHERE BASKET_NUMBER = #{basketNumber}
+        ORDER BY BASKET_NUMBER DESC
+    </select>
+
+</mapper>
 ````
 
 </div>
