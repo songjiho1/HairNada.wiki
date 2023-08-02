@@ -195,7 +195,7 @@ public class MyBoardLikeRestController {
 </div>
 </details>
 
-<detials>
+<details>
   <summary>myboard.js</summary>
   <div markdown="">
 
