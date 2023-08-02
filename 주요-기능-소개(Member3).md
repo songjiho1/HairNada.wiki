@@ -998,3 +998,15 @@ $(document).on("click", ".dropdown-menu li", function() {
 
 </div>
 </details>
+
+## 📷 View
+<details>
+  <summary>imge</summary>
+  <div markdown="">
+
+<p align="center">
+<img width="350" src="https://github.com/songjiho1/HairNada/assets/126428486/2c62f240-7902-4c19-a91b-a603b6de91c8">
+</p>
+
+</div>
+</details>
