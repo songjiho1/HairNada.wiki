@@ -395,3 +395,17 @@ $('.my-post').css("background-color", "#222");
 
 </div>
 </details>
+
+## 📷 View
+<details>
+  <summary>imge</summary>
+  <div markdown="">
+
+<p align="center">
+<img width="350" src"https://github.com/songjiho1/HairNada/assets/126428486/5664275d-b8d9-445f-acb8-e5c2c0267cfd">
+</p>
+
+</div>
+</details>
+***
+## ✔️ MyPage(좋아요)
