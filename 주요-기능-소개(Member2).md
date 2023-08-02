@@ -407,5 +407,6 @@ $('.my-post').css("background-color", "#222");
 
 </div>
 </details>
-***
+
+**
 ## ✔️ MyPage(좋아요)
