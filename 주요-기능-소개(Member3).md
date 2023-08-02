@@ -298,3 +298,233 @@ public interface BasketMapper {
 
 </div>
 </details>
+
+<details>
+  <summary>myBasket.js</summary>
+  <div markdown="">
+
+````javascript
+$(document).ready(function() {
+  mainBasket1();
+});
+
+// 장바구니 리스트 실행
+function mainBasket1() {
+  let basket = '';
+  $.ajax({
+    url: '/myBasket/list',
+    type: 'GET',
+    success: function(obj){
+      basket = getBigBox(obj);
+      $('.big-box').html(basket);
+      checkBoxBtn();
+
+      // 삭제 버튼 실행
+      $('.cancel-btn').on('click', function(){
+        deleteProduct();
+      })
+
+      // 구매하기로 이동
+      $('.buy-btn').on('click', function (){
+        let checkedCount = $('.check-label2:checked').length;
+        let basketList = [];
+        let basketNumber = $('.check-label2:checked');
+
+
+        basketNumber.each(function(index, element){
+          let basketCnt = $(element).closest('.basket-content').find('.number-box').prop('value');
+          let basketVoTemp = {
+            basketNumber: $(element).val(),
+            basketCnt: basketCnt
+          };
+          basketList.push(basketVoTemp);
+        });
+
+        let basketNumbers = [];
+        basketNumber.each(function(){
+          basketNumbers.push($(this).val());
+        });
+
+        if (checkedCount > 0) {
+          // 체크박스가 선택되었을 경우 구매 페이지로 이동
+          $.ajax({
+            url: '/myBasket/modifyCount',
+            type: 'patch',
+            traditional : true,
+            data: JSON.stringify(basketList),
+            contentType: "application/json;charset=utf-8",
+            success: function(){
+              $.ajax({
+                url: '/stores/buy',
+                type: 'post',
+                traditional: true,
+                data: JSON.stringify(basketNumbers),
+                contentType: "application/json;charset=utf-8",
+                success: function() {
+                  window.location.href = '/store/buy';
+                }
+              });
+            }
+          });
+        } else {
+          // 체크박스가 선택되지 않았을 경우 알림 표시
+          alert('구매할 상품을 선택해주세요.');
+        }
+      })
+    }
+  });
+}
+
+// 장바구니에서 상품 삭제
+function deleteProduct(){
+  let checkNumber = $('.check-label2:checked');
+  let basketNumbers = [];
+  checkNumber.each(function(){
+    basketNumbers.push($(this).val());
+  });
+
+  $.ajax({
+    url: '/myBasket/remove',
+    type: 'DELETE',
+    traditional : true,
+    contentType : "application/json;charset=utf-8",
+    data : JSON.stringify(basketNumbers),
+    success: function(){
+      console.log(basketNumbers);
+      checkNumber.each(function(){
+        $(this).closest('.basket-content').remove();
+      });
+      location.reload();
+    }
+  });
+}
+
+// 구매내역 리스트 실행
+function mainBasket2(){
+  let basket = '';
+  $.ajax({
+    url: '/stores/buyList',
+    type: 'GET',
+    success: function(data) {
+      basket = getBigBox2(data);
+      $('.big-box').html(basket);
+      createDatePicker();
+    }
+  });
+};
+
+$("#my-basket-btn").on("click", mainBasket1);
+$("#my-pay-btn").on("click", mainBasket2);
+
+
+function getBigBox(obj) {
+  let text = '';
+
+  text += `
+      <table class="product-tbl">
+          <thead>
+              <tr>
+                  <th class="check-img-box">
+                      <input type="checkbox" id="check-label" class="check-img-input" />
+                      <label for="check-label" class="check-img-label"> </label>
+                  </th>
+                  <th>상품정보</th>
+                  <th>수량</th>
+                  <th>가격</th>
+                  <th>총 상품 금액</th>
+              </tr>
+          </thead>
+          <tbody>
+  `;
+
+  if (obj.length === 0) {
+    text += `
+    <tr>
+      <td colspan="5">장바구니에 담은 상품이 없습니다.</td>
+    </tr>
+  `;
+  } else {
+    for (let i = 0; i < obj.length; i++) {
+      let priceAll = obj[i].basketCnt * obj[i].storePrice;
+      var src = "/upload/" + obj[i].storeFileUploadPath + "/th_" + obj[i].storeFileUuid + "_" + obj[i].storeFileName;
+      text += `
+      <tr class="basket-content">
+        <td class="check-img-box2">
+            <input type="checkbox" id="check-label${i}" class="check-img-input check-label2" value="${obj[i].basketNumber}"/>
+            <label for="check-label${i}" class="check-img-label"></label>
+        </td>
+        <td>
+            <img src=${src} alt="상품">
+            <p class="test-product">${obj[i].storeTitle}</p>
+        </td>
+        <td class="test-count">
+            <div class="quantity-cnt-box">
+                <button class="minus-box">-</button>
+                <input class="number-box" type="text" value="${obj[i].basketCnt}" readonly />
+                <button class="plus-box">+</button>
+            </div>
+        </td>
+        <td class="test-price">${obj[i].storePrice}</td>
+        <td class="test-result">${priceAll}</td>
+    </tr>
+    `;
+    }
+  }
+
+  text += `
+            </tbody>
+      </table>
+      <div class="btn-box">
+        <button class="cancel-btn">삭제하기</button>
+        <button class="buy-btn">구매하기</button>
+      </div>
+      <p class="buy-text">
+          *장바구니 제품은 30일간 보관됩니다.
+      </p>
+      <p class="buy-text">
+          *더 오래 보관하려면 [좋아요]로 등록하세요.
+      </p>
+      <p class="buy-text">
+          *장바구니 제품은 품절되면 자동으로 목록에서 삭제됩니다.
+      </p><p class="buy-text">
+          *5만원 이상 구매 시 배송비는 무료입니다.
+      </p>
+  `;
+
+  return text;
+}
+
+// 체크박스
+function checkBoxBtn(){
+  $("#check-label").click(function () {
+    var chk = $(this).is(":checked");
+
+    if (chk) {
+      $(".check-img-input").prop("checked", true);
+    } else {
+      $(".check-img-input").prop("checked", false);
+    }
+  });
+}
+
+$(".product-list").on("change", ".check-img-input", function (e) {
+  let target = e.target;
+  if (!$(target).is(":checked")) {
+    $("#check-label").prop("checked", false);
+  }
+});
+````
+
+</div>
+</details>
+
+<details>
+  <summary>imge</summary>
+  <div markdown="">
+
+<p align="center">
+<img width="350" src="https://github.com/songjiho1/HairNada/assets/126428486/37d94558-8b45-4202-943c-a3d0e5d19fd5">
+</p>
+
+</div>
+</details>
