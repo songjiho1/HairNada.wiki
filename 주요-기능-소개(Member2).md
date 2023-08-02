@@ -412,5 +412,184 @@ $('.my-post').css("background-color", "#222");
 ***
 
 ## ✔️ MyPage(좋아요)
-* 로그인 했을 때 사용이 가능하고, 
+* 로그인 했을 때 사용이 가능하고, 내가 좋아요 한 게시글을 리스트로 뽑아준다.
+* criteria를 이용한 페이징 처리
+* 비동기 처리, 이벤트 위임 처리
+* Ajax를 이용한 좋아요, 좋아요 취소 처리
 ## 💻 code
+<details>
+  <summary>MyPageController.java</summary>
+  <div markdown="">
+
+````java
+@Controller
+@RequestMapping("/user/*")
+@RequiredArgsConstructor
+public class MyPageController {
+
+  @GetMapping("/myLike")
+    public void myLike(){
+
+    }
+
+}
+````
+
+</div>
+</details>
+
+<details>
+  <summary>MyLikeRestController</summary>
+  <div markdown="">
+
+````java
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/users/*")
+@Slf4j
+public class MyLikeRestController {
+    private final MyLikeService myLikeService;
+
+//    커뮤니티
+    @GetMapping("/likeCommunity/{page}")
+    public Map<String, Object> likeCommunity(HttpServletRequest req, @PathVariable("page") int page){
+        Criteria11 criteria11 = new Criteria11();
+        criteria11.setPage(page);
+        Long userNum = (Long)req.getSession().getAttribute("userNumber");
+
+        List<BoardVo> likeboard = myLikeService.likeCommunity(userNum, criteria11);
+        Page11Vo pageinfo = new Page11Vo(criteria11, myLikeService.getTotal(userNum));
+
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("likeboard", likeboard);
+        data.put("pageinfo", pageinfo);
+
+        System.out.println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" + data.toString());
+
+        return data;
+    }
+
+//    스타일
+    @GetMapping("/likeHair/{page}")
+    public Map<String, Object> likeHair(HttpServletRequest req, @PathVariable("page") int page ){
+        log.info("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        Criteria11 criteria11 = new Criteria11();
+        criteria11.setPage(page);
+        Long userNum = (Long)req.getSession().getAttribute("userNumber");
+
+        List<HairVo> likeStyle = myLikeService.likeHair(userNum, criteria11);
+        Page11Vo pageinfo = new Page11Vo(criteria11, myLikeService.getTotal2(userNum));
+
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("likeStyle", likeStyle);
+        data.put("pageinfo", pageinfo);
+
+        return data;
+    }
+
+//    미용실
+    @GetMapping("/likeHairShop/{page}")
+    public Map<String, Object> likeHairShop(HttpServletRequest req, @PathVariable("page") int page){
+        Criteria11 criteria11 = new Criteria11();
+        criteria11.setPage(page);
+        Long userNumber = (Long)req.getSession().getAttribute("userNumber");
+
+        List<HairShopVo> likeShop = myLikeService.likeHairShop(userNumber, criteria11);
+        Page11Vo pageinfo = new Page11Vo(criteria11, myLikeService.getTotal3(userNumber));
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("likeShop", likeShop);
+        data.put("pageinfo", pageinfo);
+
+        return data;
+    }
+
+//    제품
+    @GetMapping("/likeStore/{page}")
+    public Map<String, Object> likeStore(HttpServletRequest req, @PathVariable("page")int page){
+        Criteria11 criteria11 = new Criteria11();
+        criteria11.setPage(page);
+        Long userNumber = (Long)req.getSession().getAttribute("userNumber");
+
+        List<StoreVo> likeStore = myLikeService.likeStore(userNumber, criteria11);
+        Page11Vo pageinfo = new Page11Vo(criteria11, myLikeService.getTotal4(userNumber));
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("likeStore", likeStore);
+        data.put("pageinfo", pageinfo);
+
+        return data;
+    }
+
+//    케어샵
+    @GetMapping("/likeCareShop/{page}")
+    public Map<String, Object> likeCareShop(HttpServletRequest req, @PathVariable("page")int page){
+        Criteria11 criteria11 = new Criteria11();
+        criteria11.setPage(page);
+        Long userNumber = (Long)req.getSession().getAttribute("userNumber");
+
+        List<CareShopVo> likeCare = myLikeService.likeCareShop(userNumber, criteria11);
+        Page11Vo pageinfo = new Page11Vo(criteria11, myLikeService.getTotal5(userNumber));
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("likeCare", likeCare);
+        data.put("pageinfo", pageinfo);
+
+        return data;
+    }
+
+}
+
+````
+
+</div>
+</details>
+
+<details>
+  <summary>MyLikeMapper.java</summary>
+  <div markdown="">
+
+````java
+@Mapper
+public interface MyLikeMapper {
+
+//    커뮤니티 좋아요
+    public List<BoardVo> likeCommunity(@Param("userNumber")Long userNumber, @Param("criteria") Criteria11 criteria11);
+
+//    커뮤니티 좋아요 페이징
+    public int getTotal(Long userNumber);
+
+//    헤어스타일 좋아요
+    public List<HairVo> likeHair(@Param("userNumber")Long userNumber, @Param("criteria") Criteria11 criteria11 );
+
+//    헤어스타일 좋아요 페이징
+    public int getTotal2(Long userNumber);
+
+//    미용실 좋아요
+    public List<HairShopVo> likeHairShop(@Param("userNumber")Long userNumber, @Param("criteria")Criteria11 criteria11);
+
+//    미용실 좋아요 페이징
+    public int getTotal3(Long userNumber);
+
+//    재품 좋아요
+    public List<StoreVo> likeStore(@Param("userNumber")Long userNumber, @Param("criteria")Criteria11 criteria11);
+
+//    제품 좋아요 페이징
+    public int getTotal4(Long userNumber);
+
+//    케어샵 좋아요
+    public List<CareShopVo> likeCare(@Param("userNumber")Long userNumber, @Param("criteria")Criteria11 criteria11);
+
+//    케어샵 페이징
+    public int getTotal5(Long userNumber);
+
+}
+````
+
+</div>
+</details>
+
+<details>
+  <summary> 
