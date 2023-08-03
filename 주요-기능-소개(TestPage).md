@@ -764,3 +764,12 @@ console.log("recommendation.js");
 
 </div>
 </details>
+
+## 📷 View
+<details>
+  <summary>imge</summary>
+  <div markdown="">
+
+<p align="center">
+<img width="350" src="https://github.com/songjiho1/HairNada/assets/126428486/6a96c45c-3e5a-4daa-9f6b-559ef5b3e3ad">
+</p>
